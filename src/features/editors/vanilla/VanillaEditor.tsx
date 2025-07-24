@@ -1,56 +1,71 @@
-import { useRef, useCallback } from 'react'
-import type { KeyboardEvent } from 'react'
-import { useVanillaEditor } from './hooks.js'
+import { useRef, useCallback } from 'react';
+import type { KeyboardEvent } from 'react';
+import { useVanillaEditor } from './hooks.js';
 
 export const VanillaEditor = () => {
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const { state, handleInput, selectTag, navigateSuggestions, selectCurrentSuggestion } = useVanillaEditor()
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const {
+    state,
+    handleInput,
+    selectTag,
+    navigateSuggestions,
+    selectCurrentSuggestion,
+  } = useVanillaEditor();
 
   const handleChange = useCallback(() => {
     if (textareaRef.current) {
-      const value = textareaRef.current.value
-      const caretPos = textareaRef.current.selectionStart
-      handleInput(value, caretPos)
+      const value = textareaRef.current.value;
+      const caretPos = textareaRef.current.selectionStart;
+      handleInput(value, caretPos);
     }
-  }, [handleInput])
+  }, [handleInput]);
 
-  const handleKeyDown = useCallback((e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (!state.isTagMode) return
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLTextAreaElement>) => {
+      if (!state.isTagMode) return;
 
-    switch (e.key) {
-      case 'ArrowUp':
-        e.preventDefault()
-        navigateSuggestions('up')
-        break
-      case 'ArrowDown':
-        e.preventDefault()
-        navigateSuggestions('down')
-        break
-      case 'Enter':
-      case 'Tab':
-        e.preventDefault()
-        selectCurrentSuggestion()
-        break
-      case 'Escape':
-        e.preventDefault()
-        // タグモードを終了
-        if (textareaRef.current) {
-          const caretPos = textareaRef.current.selectionStart
-          handleInput(state.content, caretPos)
-        }
-        break
-    }
-  }, [state.isTagMode, state.content, navigateSuggestions, selectCurrentSuggestion, handleInput])
+      switch (e.key) {
+        case 'ArrowUp':
+          e.preventDefault();
+          navigateSuggestions('up');
+          break;
+        case 'ArrowDown':
+          e.preventDefault();
+          navigateSuggestions('down');
+          break;
+        case 'Enter':
+        case 'Tab':
+          e.preventDefault();
+          selectCurrentSuggestion();
+          break;
+        case 'Escape':
+          e.preventDefault();
+          // タグモードを終了
+          if (textareaRef.current) {
+            const caretPos = textareaRef.current.selectionStart;
+            handleInput(state.content, caretPos);
+          }
+          break;
+      }
+    },
+    [
+      state.isTagMode,
+      state.content,
+      navigateSuggestions,
+      selectCurrentSuggestion,
+      handleInput,
+    ],
+  );
 
   const handleTagClick = useCallback((tagName: string) => {
-    console.log('Tag clicked:', tagName)
-  }, [])
+    console.log('Tag clicked:', tagName);
+  }, []);
 
   const renderContent = useCallback(() => {
-    const parts = state.content.split(/(#\w+)/g)
+    const parts = state.content.split(/(#\w+)/g);
     return parts.map((part, index) => {
       if (part.startsWith('#') && part.length > 1) {
-        const tagName = part.slice(1)
+        const tagName = part.slice(1);
         return (
           <span
             key={index}
@@ -59,30 +74,28 @@ export const VanillaEditor = () => {
           >
             {part}
           </span>
-        )
+        );
       }
-      return <span key={index}>{part}</span>
-    })
-  }, [state.content, handleTagClick])
+      return <span key={index}>{part}</span>;
+    });
+  }, [state.content, handleTagClick]);
 
   return (
     <div className="w-full max-w-2xl mx-auto">
       <div className="border rounded-lg p-4 bg-white">
         <div className="relative">
           {/* 表示用レイヤー */}
-          <div 
+          <div
             className="absolute inset-0 p-2 pointer-events-none whitespace-pre-wrap break-words font-mono text-transparent"
-            style={{ 
+            style={{
               fontSize: '14px',
               lineHeight: '1.5',
-              border: '1px solid transparent'
+              border: '1px solid transparent',
             }}
           >
-            <div className="text-gray-900">
-              {renderContent()}
-            </div>
+            <div className="text-gray-900">{renderContent()}</div>
           </div>
-          
+
           {/* 入力用textarea */}
           <textarea
             ref={textareaRef}
@@ -91,11 +104,11 @@ export const VanillaEditor = () => {
             onKeyDown={handleKeyDown}
             onSelect={handleChange}
             className="w-full h-32 p-2 border border-gray-300 rounded font-mono text-sm leading-6 resize-none bg-transparent relative z-10"
-            style={{ 
+            style={{
               fontSize: '14px',
               lineHeight: '1.5',
               color: 'transparent',
-              caretColor: 'black'
+              caretColor: 'black',
             }}
             placeholder="テキストを入力してください。#でタグを入力できます。"
           />
@@ -121,5 +134,5 @@ export const VanillaEditor = () => {
         )}
       </div>
     </div>
-  )
-}
+  );
+};

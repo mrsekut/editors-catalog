@@ -1,11 +1,17 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { EDITOR_OPTIONS } from './types.js'
-import type { EditorType } from './types.js'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { EDITOR_OPTIONS } from './types.js';
+import type { EditorType } from './types.js';
 
 type Props = {
-  value: EditorType
-  onChange: (value: EditorType) => void
-}
+  value: EditorType;
+  onChange: (value: EditorType) => void;
+};
 
 export const EditorSelector = ({ value, onChange }: Props) => {
   return (
@@ -15,7 +21,7 @@ export const EditorSelector = ({ value, onChange }: Props) => {
           <SelectValue placeholder="エディタを選択" />
         </SelectTrigger>
         <SelectContent>
-          {EDITOR_OPTIONS.map((option) => (
+          {EDITOR_OPTIONS.map(option => (
             <SelectItem key={option.value} value={option.value}>
               {option.label}
             </SelectItem>
@@ -23,5 +29,5 @@ export const EditorSelector = ({ value, onChange }: Props) => {
         </SelectContent>
       </Select>
     </div>
-  )
-}
+  );
+};

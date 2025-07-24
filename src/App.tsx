@@ -1,21 +1,25 @@
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { EditorSelector } from './features/common/EditorSelector.js'
-import { VanillaEditor } from './features/editors/vanilla/VanillaEditor.js'
-import type { EditorType } from './features/common/types.js'
-import "./index.css"
+import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { EditorSelector } from './features/common/EditorSelector.js';
+import { VanillaEditor } from './features/editors/vanilla/VanillaEditor.js';
+import type { EditorType } from './features/common/types.js';
+import './index.css';
 
 export function App() {
-  const [selectedEditor, setSelectedEditor] = useState<EditorType>('vanilla')
+  const [selectedEditor, setSelectedEditor] = useState<EditorType>('vanilla');
 
   const renderEditor = () => {
     switch (selectedEditor) {
       case 'vanilla':
-        return <VanillaEditor />
+        return <VanillaEditor />;
       default:
-        return <div className="text-center text-gray-500">このエディタはまだ実装されていません</div>
+        return (
+          <div className="text-center text-gray-500">
+            このエディタはまだ実装されていません
+          </div>
+        );
     }
-  }
+  };
 
   return (
     <div className="container mx-auto p-8">
@@ -25,18 +29,16 @@ export function App() {
             タグエディタ比較プロジェクト
           </CardTitle>
           <div className="flex justify-center">
-            <EditorSelector 
-              value={selectedEditor} 
-              onChange={setSelectedEditor} 
+            <EditorSelector
+              value={selectedEditor}
+              onChange={setSelectedEditor}
             />
           </div>
         </CardHeader>
-        <CardContent>
-          {renderEditor()}
-        </CardContent>
+        <CardContent>{renderEditor()}</CardContent>
       </Card>
     </div>
-  )
+  );
 }
 
 export default App;

@@ -1,21 +1,21 @@
-export type EditorType = 
+export type EditorType =
   | 'vanilla'
   | 'tiptap'
   | 'quill'
   | 'slate'
   | 'editorjs'
   | 'lexical'
-  | 'plate'
+  | 'plate';
 
 export type Tag = {
-  id: string
-  name: string
-}
+  id: string;
+  name: string;
+};
 
 export type TagSuggestion = {
-  tag: Tag
-  matched: boolean
-}
+  tag: Tag;
+  matched: boolean;
+};
 
 export const AVAILABLE_TAGS: Tag[] = [
   { id: '1', name: 'javascript' },
@@ -23,8 +23,8 @@ export const AVAILABLE_TAGS: Tag[] = [
   { id: '3', name: 'react' },
   { id: '4', name: 'vue' },
   { id: '5', name: 'angular' },
-  { id: '6', name: 'svelte' }
-]
+  { id: '6', name: 'svelte' },
+];
 
 export const EDITOR_OPTIONS: { value: EditorType; label: string }[] = [
   { value: 'vanilla', label: 'Vanilla React' },
@@ -33,5 +33,5 @@ export const EDITOR_OPTIONS: { value: EditorType; label: string }[] = [
   { value: 'slate', label: 'Slate' },
   { value: 'editorjs', label: 'Editor.js' },
   { value: 'lexical', label: 'Lexical' },
-  { value: 'plate', label: 'Plate' }
-]
+  { value: 'plate', label: 'Plate' },
+];
