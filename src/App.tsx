@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EditorSelector } from './features/common/EditorSelector.js';
 import { VanillaEditor } from './features/editors/vanilla/VanillaEditor.js';
 import { TiptapEditor } from './features/editors/tiptap/TiptapEditor.js';
+import { QuillEditor } from './features/editors/quill/QuillEditor.js';
 import type { EditorType } from './features/common/types.js';
 import './index.css';
 
@@ -15,6 +16,8 @@ export function App() {
         return <VanillaEditor />;
       case 'tiptap':
         return <TiptapEditor />;
+      case 'quill':
+        return <QuillEditor />;
       default:
         return (
           <div className="text-center text-gray-500">
