@@ -5,6 +5,7 @@ import { VanillaEditor } from './features/editors/vanilla/VanillaEditor.js';
 import { TiptapEditor } from './features/editors/tiptap/TiptapEditor.js';
 import { QuillEditor } from './features/editors/quill/QuillEditor.js';
 import { SlateEditor } from './features/editors/slate/SlateEditor.js';
+import { EditorJsEditor } from './features/editors/editorjs/EditorJsEditor.js';
 import type { EditorType } from './features/common/types.js';
 import './index.css';
 
@@ -21,6 +22,8 @@ export function App() {
         return <QuillEditor />;
       case 'slate':
         return <SlateEditor />;
+      case 'editorjs':
+        return <EditorJsEditor />;
       default:
         return (
           <div className="text-center text-gray-500">
