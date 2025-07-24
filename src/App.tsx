@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EditorSelector } from './features/common/EditorSelector.js';
 import { VanillaEditor } from './features/editors/vanilla/VanillaEditor.js';
+import { TiptapEditor } from './features/editors/tiptap/TiptapEditor.js';
 import type { EditorType } from './features/common/types.js';
 import './index.css';
 
@@ -12,6 +13,8 @@ export function App() {
     switch (selectedEditor) {
       case 'vanilla':
         return <VanillaEditor />;
+      case 'tiptap':
+        return <TiptapEditor />;
       default:
         return (
           <div className="text-center text-gray-500">
