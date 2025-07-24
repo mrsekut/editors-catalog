@@ -7,7 +7,7 @@ import { quillModules, quillFormats } from './modules.js';
 // Quill mention module を動的にインポート
 let QuillMention: any = null;
 if (typeof window !== 'undefined') {
-  import('quill-mention').then((module) => {
+  import('quill-mention').then(module => {
     QuillMention = module.default;
     const Quill = require('quill');
     if (QuillMention && !Quill.imports['modules/mention']) {

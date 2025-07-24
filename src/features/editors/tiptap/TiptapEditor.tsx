@@ -1,6 +1,5 @@
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { createMentionExtension } from './extensions.js';
 import { useCallback } from 'react';
 
 export const TiptapEditor = () => {
@@ -19,7 +18,6 @@ export const TiptapEditor = () => {
         orderedList: false,
         bulletList: false,
       }),
-      createMentionExtension(),
     ],
     content: '',
     editorProps: {
@@ -54,7 +52,7 @@ export const TiptapEditor = () => {
           }}
         />
         <div className="px-4 pb-2 text-xs text-gray-500">
-          #でタグを入力できます
+          基本的なテキストエディタです（タグ機能は未実装）
         </div>
       </div>
       <style jsx>{`
