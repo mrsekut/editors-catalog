@@ -102,7 +102,9 @@ export const VanillaEditor = () => {
             value={state.content}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
-            onSelect={handleChange}
+            onInput={handleChange}
+          onKeyUp={handleChange}
+          onSelect={handleChange}
             className="w-full h-32 p-2 border border-gray-300 rounded font-mono text-sm leading-6 resize-none bg-transparent relative z-10"
             style={{
               fontSize: '14px',
