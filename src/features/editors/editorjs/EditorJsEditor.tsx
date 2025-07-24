@@ -74,7 +74,7 @@ export const EditorJsEditor = () => {
           + ボタンから「Tag」ブロックを追加してタグ機能を試せます
         </div>
       </div>
-      <style jsx global>{`
+      <style>{`
         .codex-editor {
           font-family: inherit;
         }

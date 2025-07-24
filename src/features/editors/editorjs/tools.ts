@@ -4,6 +4,9 @@ import { AVAILABLE_TAGS } from '../../common/types.js';
 
 // カスタムTagブロックツール
 class TagTool {
+  data: { tag: string };
+  wrapper: HTMLElement | null;
+
   static get toolbox() {
     return {
       title: 'Tag',

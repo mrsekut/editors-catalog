@@ -55,7 +55,7 @@ export const TiptapEditor = () => {
           基本的なテキストエディタです（タグ機能は未実装）
         </div>
       </div>
-      <style jsx>{`
+      <style>{`
         .tiptap-editor .ProseMirror {
           outline: none;
         }

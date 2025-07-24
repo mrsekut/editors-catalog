@@ -8,7 +8,7 @@ import { quillModules, quillFormats } from './modules.js';
 let QuillMention: any = null;
 if (typeof window !== 'undefined') {
   import('quill-mention').then(module => {
-    QuillMention = module.default;
+    QuillMention = (module as any).default || module;
     const Quill = require('quill');
     if (QuillMention && !Quill.imports['modules/mention']) {
       Quill.register('modules/mention', QuillMention);
@@ -56,7 +56,7 @@ export const QuillEditor = () => {
           }}
         />
       </div>
-      <style jsx global>{`
+      <style>{`
         .ql-container {
           font-size: 14px;
           min-height: 128px;

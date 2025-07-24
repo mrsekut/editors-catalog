@@ -1,5 +1,5 @@
-import {
-  DecoratorNode,
+import { DecoratorNode } from 'lexical';
+import type {
   EditorConfig,
   LexicalNode,
   NodeKey,
@@ -15,7 +15,7 @@ export type SerializedMentionNode = Spread<
   SerializedLexicalNode
 >;
 
-export class MentionNode extends DecoratorNode<JSX.Element> {
+export class MentionNode extends DecoratorNode<React.ReactElement> {
   __mention: string;
 
   static getType(): string {
@@ -63,7 +63,7 @@ export class MentionNode extends DecoratorNode<JSX.Element> {
     return `#${this.__mention}`;
   }
 
-  decorate(): JSX.Element {
+  decorate(): React.ReactElement {
     return React.createElement('span', {}, '#' + this.__mention);
   }
 }

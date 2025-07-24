@@ -51,44 +51,50 @@
 
 ### 実装アプローチの比較
 
-| エディタ | 基盤技術 | タグ実装方法 | 難易度 | 学習コスト |
-|---------|---------|-------------|--------|-----------|
-| Vanilla | 素のReact | 独自実装 | 高 | 低 |
-| Tiptap | ProseMirror | Mention拡張 | 中 | 中 |
-| Quill | Delta | quill-mention | 低 | 低 |
-| Slate | Slate Core | カスタム要素 | 高 | 高 |
-| Editor.js | ブロック | カスタムツール | 中 | 中 |
-| Lexical | Lexical Core | DecoratorNode | 高 | 高 |
-| Plate | Slate | プラグイン | 中 | 中 |
+| エディタ  | 基盤技術     | タグ実装方法   | 難易度 | 学習コスト |
+| --------- | ------------ | -------------- | ------ | ---------- |
+| Vanilla   | 素のReact    | 独自実装       | 高     | 低         |
+| Tiptap    | ProseMirror  | Mention拡張    | 中     | 中         |
+| Quill     | Delta        | quill-mention  | 低     | 低         |
+| Slate     | Slate Core   | カスタム要素   | 高     | 高         |
+| Editor.js | ブロック     | カスタムツール | 中     | 中         |
+| Lexical   | Lexical Core | DecoratorNode  | 高     | 高         |
+| Plate     | Slate        | プラグイン     | 中     | 中         |
 
 ### 各エディタの特徴
 
 **Vanilla React**
+
 - 最も柔軟だが実装コストが高い
 - 完全なカスタマイズが可能
 - パフォーマンス最適化が必要
 
 **Quill**
+
 - 最も実装が簡単
 - モジュールが豊富
 - カスタマイズに制限あり
 
 **Slate**
+
 - 高度なカスタマイズが可能
 - React専用で統合しやすい
 - 学習コストが高い
 
 **Editor.js**
+
 - ブロックベースの独特なアプローチ
 - モジュラー設計
 - タグ機能の実装が特殊
 
 **Lexical**
+
 - Meta製で将来性がある
 - パフォーマンスが良好
 - まだ発展途上
 
 **Plate**
+
 - Slateベースで高機能
 - プラグインエコシステムが充実
 - 設定が複雑
@@ -113,8 +119,9 @@ src/features/
 ## 使用技術とパッケージ
 
 ### インストール済みパッケージ
+
 - **Tiptap**: @tiptap/react, @tiptap/starter-kit, @tiptap/extension-mention
-- **Quill**: quill, react-quill, quill-mention  
+- **Quill**: quill, react-quill, quill-mention
 - **Slate**: slate, slate-react, slate-history
 - **Editor.js**: @editorjs/editorjs, @editorjs/paragraph, @editorjs/header
 - **Lexical**: lexical, @lexical/react, @lexical/utils, @lexical/rich-text

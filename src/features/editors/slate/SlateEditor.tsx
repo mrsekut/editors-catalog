@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
-import { createEditor, Descendant, Editor, Range, Transforms } from 'slate';
+import { createEditor, Editor, Range, Transforms } from 'slate';
+import type { Descendant } from 'slate';
 import { Slate, Editable, withReact, useSlate, ReactEditor } from 'slate-react';
 import { withHistory } from 'slate-history';
 import {
