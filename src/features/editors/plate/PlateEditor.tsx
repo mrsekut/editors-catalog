@@ -1,7 +1,5 @@
-import { useCallback } from 'react';
 import { Plate, PlateContent, usePlateEditor } from '@udecode/plate/react';
 import { BasicElementsPlugin } from '@udecode/plate-basic-elements/react';
-import { AVAILABLE_TAGS } from '../../common/types.js';
 
 export const PlateEditor = () => {
   const editor = usePlateEditor({
