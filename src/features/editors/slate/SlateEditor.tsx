@@ -1,73 +1,59 @@
-import React, { useCallback, useMemo, useState, useEffect } from 'react';
-import ReactDOM from 'react-dom';
-import { createEditor, Editor, Range, Transforms } from 'slate';
+import React, { useCallback, useMemo, useState } from 'react';
+import { createEditor, Editor, Transforms, Text, Range } from 'slate';
 import type { Descendant } from 'slate';
-import { Slate, Editable, withReact, useSlate, ReactEditor } from 'slate-react';
+import { Slate, Editable, withReact } from 'slate-react';
 import { withHistory } from 'slate-history';
-import {
-  withMentions,
-  insertMention,
-  getMentionRange,
-  getMentionSuggestions,
-} from './plugins.js';
-import type { CustomElement, SlateEditorState } from './types.js';
+import { AVAILABLE_TAGS } from '../../common/types.js';
+import type { Tag } from '../../common/types.js';
 
-const Portal = ({ children }: { children: React.ReactNode }) => {
-  return typeof document !== 'undefined'
-    ? ReactDOM.createPortal(children, document.body)
-    : null;
+type SlateTagState = {
+  suggestions: Tag[];
+  selectedIndex: number;
+  isOpen: boolean;
+  searchTerm: string;
 };
 
-const MentionElement = ({ attributes, children, element }: any) => {
-  const selected = useSlate().selection;
-  return (
-    <span
-      {...attributes}
-      contentEditable={false}
-      className="text-blue-600 underline cursor-pointer hover:text-blue-800"
-      onClick={() => console.log('Tag clicked:', element.character)}
-      style={{
-        padding: '3px 3px 2px',
-        margin: '0 1px',
-        verticalAlign: 'baseline',
-        display: 'inline-block',
-        borderRadius: '4px',
-        backgroundColor: selected ? '#B4D5FF' : '#E1F5FE',
-        fontSize: '0.9em',
-      }}
-    >
-      #{element.character}
-      {children}
-    </span>
-  );
+const withTags = (editor: any) => {
+  const { isInline, isVoid } = editor;
+
+  editor.isInline = (element: any) => {
+    return element.type === 'tag' ? true : isInline(element);
+  };
+
+  editor.isVoid = (element: any) => {
+    return element.type === 'tag' ? true : isVoid(element);
+  };
+
+  return editor;
 };
 
-const Element = (props: any) => {
-  const { attributes, children, element } = props;
+const TagElement = ({ attributes, children, element }: any) => (
+  <span
+    {...attributes}
+    contentEditable={false}
+    className="text-blue-600 underline cursor-pointer hover:text-blue-800 bg-blue-50 px-1 rounded"
+    onClick={() => console.log('Tag clicked:', element.name)}
+  >
+    #{element.name}
+    {children}
+  </span>
+);
+
+const Element = ({ attributes, children, element }: any) => {
   switch (element.type) {
-    case 'mention':
-      return <MentionElement {...props} />;
+    case 'tag':
+      return <TagElement attributes={attributes} children={children} element={element} />;
     default:
       return <p {...attributes}>{children}</p>;
   }
 };
 
-const Leaf = ({ attributes, children, leaf }: any) => {
+const Leaf = ({ attributes, children }: any) => {
   return <span {...attributes}>{children}</span>;
 };
 
 export const SlateEditor = () => {
-  const editor = useMemo(
-    () => withMentions(withHistory(withReact(createEditor()))),
-    [],
-  );
-
-  const [state, setState] = useState<SlateEditorState>({
-    suggestions: [],
-    target: null,
-    search: '',
-    index: 0,
-  });
+  const editor = useMemo(() => withTags(withHistory(withReact(createEditor()))), []);
 
   const [value, setValue] = useState<Descendant[]>([
     {
@@ -76,52 +62,46 @@ export const SlateEditor = () => {
     },
   ]);
 
+  const [tagState, setTagState] = useState<SlateTagState>({
+    suggestions: [],
+    selectedIndex: 0,
+    isOpen: false,
+    searchTerm: '',
+  });
+
   const renderElement = useCallback((props: any) => <Element {...props} />, []);
   const renderLeaf = useCallback((props: any) => <Leaf {...props} />, []);
 
-  const onKeyDown = useCallback(
-    (event: React.KeyboardEvent) => {
-      if (state.target) {
-        switch (event.key) {
-          case 'ArrowDown':
-            event.preventDefault();
-            const prevIndex =
-              state.index >= state.suggestions.length - 1 ? 0 : state.index + 1;
-            setState(prev => ({ ...prev, index: prevIndex }));
-            break;
-          case 'ArrowUp':
-            event.preventDefault();
-            const nextIndex =
-              state.index <= 0 ? state.suggestions.length - 1 : state.index - 1;
-            setState(prev => ({ ...prev, index: nextIndex }));
-            break;
-          case 'Tab':
-          case 'Enter':
-            event.preventDefault();
-            Transforms.select(editor, state.target);
-            insertMention(editor, state.suggestions[state.index].name);
-            setState(prev => ({
-              ...prev,
-              target: null,
-              search: '',
-              index: 0,
-              suggestions: [],
-            }));
-            break;
-          case 'Escape':
-            event.preventDefault();
-            setState(prev => ({
-              ...prev,
-              target: null,
-              search: '',
-              index: 0,
-              suggestions: [],
-            }));
-            break;
-        }
+  const insertTag = useCallback(
+    (tagName: string) => {
+      const { selection } = editor;
+      if (!selection) return;
+
+      const [start] = Range.edges(selection);
+      const wordBefore = Editor.before(editor, start, { unit: 'word' });
+      const before = wordBefore && Editor.before(editor, wordBefore);
+      const beforeRange = before && Editor.range(editor, before, start);
+      const beforeText = beforeRange && Editor.string(editor, beforeRange);
+
+      if (beforeText && beforeText.includes('#')) {
+        // #を含む範囲を削除
+        const hashIndex = beforeText.lastIndexOf('#');
+        const hashPoint = Editor.point(editor, before!, { offset: hashIndex });
+        Transforms.delete(editor, { at: { anchor: hashPoint, focus: start } });
+
+        // タグ要素を挿入
+        const tagElement = {
+          type: 'tag',
+          name: tagName,
+          children: [{ text: '' }],
+        };
+        Transforms.insertNodes(editor, tagElement);
+        Transforms.move(editor);
       }
+
+      setTagState({ suggestions: [], selectedIndex: 0, isOpen: false, searchTerm: '' });
     },
-    [state.index, state.suggestions, state.target, editor],
+    [editor]
   );
 
   const onChange = useCallback(
@@ -129,72 +109,77 @@ export const SlateEditor = () => {
       setValue(value);
 
       const { selection } = editor;
-
       if (selection && Range.isCollapsed(selection)) {
         const [start] = Range.edges(selection);
         const wordBefore = Editor.before(editor, start, { unit: 'word' });
         const before = wordBefore && Editor.before(editor, wordBefore);
         const beforeRange = before && Editor.range(editor, before, start);
         const beforeText = beforeRange && Editor.string(editor, beforeRange);
-        const beforeMatch = beforeText && beforeText.match(/^#(\w*)$/);
-        const after = Editor.after(editor, start);
-        const afterRange = Editor.range(editor, start, after);
-        const afterText = Editor.string(editor, afterRange);
-        const afterMatch = afterText.match(/^(\s|$)/);
 
-        if (beforeMatch && afterMatch) {
-          const target = beforeRange;
-          const search = beforeMatch[1];
-          const suggestions = getMentionSuggestions(search);
+        if (beforeText) {
+          const match = beforeText.match(/#(\w*)$/);
+          if (match) {
+            const searchTerm = match[1];
+            const suggestions = AVAILABLE_TAGS.filter(tag =>
+              tag.name.toLowerCase().startsWith(searchTerm.toLowerCase())
+            );
 
-          if (suggestions.length > 0) {
-            setState(prev => ({
-              ...prev,
-              target,
-              search,
-              suggestions,
-              index: 0,
-            }));
-          } else {
-            setState(prev => ({
-              ...prev,
-              target: null,
-              search: '',
-              suggestions: [],
-              index: 0,
-            }));
+            if (suggestions.length > 0) {
+              setTagState({
+                suggestions,
+                selectedIndex: 0,
+                isOpen: true,
+                searchTerm,
+              });
+              return;
+            }
           }
-        } else {
-          setState(prev => ({
-            ...prev,
-            target: null,
-            search: '',
-            suggestions: [],
-            index: 0,
-          }));
         }
+
+        setTagState({ suggestions: [], selectedIndex: 0, isOpen: false, searchTerm: '' });
       }
     },
-    [editor],
+    [editor]
   );
 
-  const ref = React.useRef<HTMLDivElement>(null);
+  const onKeyDown = useCallback(
+    (event: React.KeyboardEvent) => {
+      if (!tagState.isOpen) return;
 
-  useEffect(() => {
-    if (state.target && state.suggestions.length > 0) {
-      const el = ref.current;
-      const domRange = ReactEditor.toDOMRange(editor, state.target);
-      const rect = domRange.getBoundingClientRect();
-      if (el) {
-        el.style.top = `${rect.top + window.pageYOffset + 24}px`;
-        el.style.left = `${rect.left + window.pageXOffset}px`;
+      switch (event.key) {
+        case 'ArrowDown':
+          event.preventDefault();
+          setTagState(prev => ({
+            ...prev,
+            selectedIndex: (prev.selectedIndex + 1) % prev.suggestions.length,
+          }));
+          break;
+        case 'ArrowUp':
+          event.preventDefault();
+          setTagState(prev => ({
+            ...prev,
+            selectedIndex: prev.selectedIndex === 0 ? prev.suggestions.length - 1 : prev.selectedIndex - 1,
+          }));
+          break;
+        case 'Enter':
+        case 'Tab':
+          event.preventDefault();
+          if (tagState.suggestions[tagState.selectedIndex]) {
+            insertTag(tagState.suggestions[tagState.selectedIndex].name);
+          }
+          break;
+        case 'Escape':
+          event.preventDefault();
+          setTagState({ suggestions: [], selectedIndex: 0, isOpen: false, searchTerm: '' });
+          break;
       }
-    }
-  }, [state.suggestions.length, state.target, editor]);
+    },
+    [tagState, insertTag]
+  );
 
   return (
     <div className="w-full max-w-2xl mx-auto">
-      <div className="border rounded-lg p-4 bg-white">
+      <div className="border rounded-lg p-4 bg-white relative">
         <Slate editor={editor} initialValue={value} onChange={onChange}>
           <Editable
             renderElement={renderElement}
@@ -208,43 +193,24 @@ export const SlateEditor = () => {
               outline: 'none',
             }}
           />
-          {state.target && state.suggestions.length > 0 && (
-            <Portal>
-              <div
-                ref={ref}
-                style={{
-                  top: '-9999px',
-                  left: '-9999px',
-                  position: 'absolute',
-                  zIndex: 1,
-                }}
-                className="bg-white border border-gray-200 rounded-md shadow-lg max-h-40 overflow-y-auto"
-              >
-                {state.suggestions.map((suggestion, i) => (
-                  <div
-                    key={suggestion.id}
-                    className={`px-3 py-2 cursor-pointer text-sm ${
-                      i === state.index
-                        ? 'bg-blue-100 text-blue-900'
-                        : 'hover:bg-gray-100'
-                    }`}
-                    onClick={() => {
-                      Transforms.select(editor, state.target);
-                      insertMention(editor, suggestion.name);
-                      setState(prev => ({
-                        ...prev,
-                        target: null,
-                        search: '',
-                        index: 0,
-                        suggestions: [],
-                      }));
-                    }}
-                  >
-                    #{suggestion.name}
-                  </div>
-                ))}
-              </div>
-            </Portal>
+          
+          {/* タグ候補ポップアップ */}
+          {tagState.isOpen && tagState.suggestions.length > 0 && (
+            <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-40 overflow-y-auto z-10 w-full">
+              {tagState.suggestions.map((tag, index) => (
+                <div
+                  key={tag.id}
+                  className={`px-3 py-2 cursor-pointer text-sm ${
+                    index === tagState.selectedIndex
+                      ? 'bg-blue-100 text-blue-900'
+                      : 'hover:bg-gray-100'
+                  }`}
+                  onClick={() => insertTag(tag.name)}
+                >
+                  #{tag.name}
+                </div>
+              ))}
+            </div>
           )}
         </Slate>
       </div>
