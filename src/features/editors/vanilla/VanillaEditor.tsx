@@ -1,4 +1,5 @@
-import { useRef, useCallback, KeyboardEvent } from 'react'
+import { useRef, useCallback } from 'react'
+import type { KeyboardEvent } from 'react'
 import { useVanillaEditor } from './hooks.js'
 
 export const VanillaEditor = () => {

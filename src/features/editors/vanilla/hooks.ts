@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
 import { AVAILABLE_TAGS } from '../../common/types.js'
-import { VanillaEditorState } from './types.js'
+import type { VanillaEditorState } from './types.js'
 
 export const useVanillaEditor = () => {
   const [state, setState] = useState<VanillaEditorState>({

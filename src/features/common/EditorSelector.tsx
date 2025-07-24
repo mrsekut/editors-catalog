@@ -1,5 +1,6 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { EDITOR_OPTIONS, EditorType } from './types.js'
+import { EDITOR_OPTIONS } from './types.js'
+import type { EditorType } from './types.js'
 
 type Props = {
   value: EditorType

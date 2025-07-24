@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { EditorSelector } from './features/common/EditorSelector.js'
 import { VanillaEditor } from './features/editors/vanilla/VanillaEditor.js'
-import { EditorType } from './features/common/types.js'
+import type { EditorType } from './features/common/types.js'
 import "./index.css"
 
 export function App() {

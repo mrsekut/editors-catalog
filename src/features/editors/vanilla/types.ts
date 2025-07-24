@@ -1,4 +1,4 @@
-import { Tag } from '../../common/types.js'
+import type { Tag } from '../../common/types.js'
 
 export type VanillaEditorState = {
   content: string
