@@ -2,7 +2,6 @@ import { Plate, PlateContent, usePlateEditor } from '@udecode/plate/react';
 import { BasicElementsPlugin } from '@udecode/plate-basic-elements/react';
 import { MentionPlugin } from '@udecode/plate-mention/react';
 import { useCallback, useState } from 'react';
-import { AVAILABLE_TAGS } from '../../common/types.js';
 import type { Tag } from '../../common/types.js';
 
 type PlateTagState = {
@@ -34,41 +33,8 @@ export const PlateEditor = () => {
     []
   );
 
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (!tagState.isOpen) return;
-
-      switch (event.key) {
-        case 'ArrowDown':
-          event.preventDefault();
-          setTagState(prev => ({
-            ...prev,
-            selectedIndex: (prev.selectedIndex + 1) % prev.suggestions.length,
-          }));
-          break;
-        case 'ArrowUp':
-          event.preventDefault();
-          setTagState(prev => ({
-            ...prev,
-            selectedIndex: prev.selectedIndex === 0 ? prev.suggestions.length - 1 : prev.selectedIndex - 1,
-          }));
-          break;
-        case 'Enter':
-        case 'Tab':
-          event.preventDefault();
-          const selectedTag = tagState.suggestions[tagState.selectedIndex];
-          if (selectedTag) {
-            insertTag(selectedTag);
-          }
-          break;
-        case 'Escape':
-          event.preventDefault();
-          setTagState(prev => ({ ...prev, isOpen: false, suggestions: [] }));
-          break;
-      }
-    },
-    [tagState, insertTag],
-  );
+  // Future keyboard handling for tag suggestions
+  // const handleKeyDown = useCallback(...);
 
   const editor = usePlateEditor({
     plugins: [
