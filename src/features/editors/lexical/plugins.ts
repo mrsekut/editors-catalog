@@ -1,6 +1,5 @@
 import { DecoratorNode } from 'lexical';
 import type {
-  EditorConfig,
   LexicalNode,
   NodeKey,
   SerializedLexicalNode,
@@ -8,73 +7,75 @@ import type {
 } from 'lexical';
 import React from 'react';
 
-export type SerializedMentionNode = Spread<
+export type SerializedTagNode = Spread<
   {
-    mentionName: string;
+    tagName: string;
   },
   SerializedLexicalNode
 >;
 
-export class MentionNode extends DecoratorNode<React.ReactElement> {
-  __mention: string;
+export class TagNode extends DecoratorNode<React.ReactElement> {
+  __tag: string;
 
-  static getType(): string {
-    return 'mention';
+  static override getType(): string {
+    return 'tag';
   }
 
-  static clone(node: MentionNode): MentionNode {
-    return new MentionNode(node.__mention, node.__key);
+  static override clone(node: TagNode): TagNode {
+    return new TagNode(node.__tag, node.__key);
   }
 
-  constructor(mentionName: string, key?: NodeKey) {
+  constructor(tagName: string, key?: NodeKey) {
     super(key);
-    this.__mention = mentionName;
+    this.__tag = tagName;
   }
 
-  createDOM(config: EditorConfig): HTMLElement {
+  override createDOM(): HTMLElement {
     const dom = document.createElement('span');
-    dom.className =
-      'text-blue-600 underline cursor-pointer hover:text-blue-800';
+    dom.className = 'text-blue-600 underline cursor-pointer hover:text-blue-800 bg-blue-50 px-1 rounded';
     dom.addEventListener('click', () => {
-      console.log('Tag clicked:', this.__mention);
+      console.log('Tag clicked:', this.__tag);
     });
     return dom;
   }
 
-  updateDOM(): false {
+  override updateDOM(): false {
     return false;
   }
 
-  static importJSON(serializedNode: SerializedMentionNode): MentionNode {
-    const { mentionName } = serializedNode;
-    const node = $createMentionNode(mentionName);
+  static override importJSON(serializedNode: SerializedTagNode): TagNode {
+    const { tagName } = serializedNode;
+    const node = $createTagNode(tagName);
     return node;
   }
 
-  exportJSON(): SerializedMentionNode {
+  override exportJSON(): SerializedTagNode {
     return {
-      mentionName: this.__mention,
-      type: 'mention',
+      tagName: this.__tag,
+      type: 'tag',
       version: 1,
     };
   }
 
-  getTextContent(): string {
-    return `#${this.__mention}`;
+  override getTextContent(): string {
+    return `#${this.__tag}`;
   }
 
-  decorate(): React.ReactElement {
-    return React.createElement('span', {}, '#' + this.__mention);
+  override decorate(): React.ReactElement {
+    return React.createElement('span', {
+      className: 'text-blue-600 underline cursor-pointer hover:text-blue-800 bg-blue-50 px-1 rounded',
+      onClick: () => console.log('Tag clicked:', this.__tag),
+    }, '#' + this.__tag);
   }
 }
 
-export function $createMentionNode(mentionName: string): MentionNode {
-  const mentionNode = new MentionNode(mentionName);
-  return mentionNode;
+export function $createTagNode(tagName: string): TagNode {
+  const tagNode = new TagNode(tagName);
+  return tagNode;
 }
 
-export function $isMentionNode(
+export function $isTagNode(
   node: LexicalNode | null | undefined,
-): node is MentionNode {
-  return node instanceof MentionNode;
+): node is TagNode {
+  return node instanceof TagNode;
 }
