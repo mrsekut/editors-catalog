@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import ReactQuill from 'react-quill';
+import Quill from 'quill';
 import { AVAILABLE_TAGS } from '../../common/types.js';
 import type { Tag } from '../../common/types.js';
 
@@ -12,7 +12,8 @@ type QuillTagState = {
 };
 
 export const QuillEditor = () => {
-  const quillRef = useRef<ReactQuill>(null);
+  const quillRef = useRef<Quill | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [isReady, setIsReady] = useState(false);
   const [tagState, setTagState] = useState<QuillTagState>({
     suggestions: [],
@@ -23,22 +24,35 @@ export const QuillEditor = () => {
   });
 
   useEffect(() => {
+    if (!containerRef.current) return;
+
+    const quill = new Quill(containerRef.current, {
+      theme: 'snow',
+      modules: {
+        toolbar: false,
+      },
+      placeholder: 'テキストを入力してください。#でタグを入力できます。',
+    });
+
+    quillRef.current = quill;
     setIsReady(true);
+
+    return () => {
+      if (quillRef.current) {
+        quillRef.current = null;
+      }
+    };
   }, []);
 
-  const basicModules = {
-    toolbar: false,
-  };
+  // Quill configuration is now handled in useEffect
 
-  const basicFormats: string[] = [];
+  const handleTextChange = useCallback(() => {
+    if (!quillRef.current) return;
 
-  const handleTextChange = useCallback((content: string, delta: any, source: string, editor: any) => {
-    if (source !== 'user') return;
-
-    const selection = editor.getSelection();
+    const selection = quillRef.current.getSelection();
     if (!selection) return;
 
-    const text = editor.getText();
+    const text = quillRef.current.getText();
     const cursorPos = selection.index;
     const textBeforeCursor = text.slice(0, cursorPos);
     
@@ -57,7 +71,7 @@ export const QuillEditor = () => {
 
         if (filteredTags.length > 0) {
           // カーソル位置を取得してポップアップの位置を計算
-          const bounds = quillRef.current?.getEditor().getBounds(selection.index);
+          const bounds = quillRef.current?.getBounds(selection.index);
           
           setTagState({
             suggestions: filteredTags,
@@ -81,24 +95,23 @@ export const QuillEditor = () => {
   const insertTag = useCallback((tagName: string) => {
     if (!quillRef.current) return;
 
-    const editor = quillRef.current.getEditor();
-    const selection = editor.getSelection();
+    const selection = quillRef.current.getSelection();
     if (!selection) return;
 
-    const text = editor.getText();
+    const text = quillRef.current.getText();
     const cursorPos = selection.index;
     const textBeforeCursor = text.slice(0, cursorPos);
     const lastHashIndex = textBeforeCursor.lastIndexOf('#');
 
     if (lastHashIndex !== -1) {
       // #から現在位置までを削除してタグを挿入
-      editor.deleteText(lastHashIndex, cursorPos - lastHashIndex);
-      editor.insertText(lastHashIndex, `#${tagName}`, {
+      quillRef.current.deleteText(lastHashIndex, cursorPos - lastHashIndex);
+      quillRef.current.insertText(lastHashIndex, `#${tagName}`, {
         color: 'rgb(37 99 235)',
         underline: true,
         'tag-name': tagName,
       });
-      editor.setSelection(lastHashIndex + tagName.length + 1);
+      quillRef.current.setSelection(lastHashIndex + tagName.length + 1);
     }
 
     setTagState(prev => ({ ...prev, isOpen: false, suggestions: [], searchTerm: '' }));
@@ -145,18 +158,24 @@ export const QuillEditor = () => {
   }, []);
 
   useEffect(() => {
-    const editor = quillRef.current?.getEditor();
+    const editor = quillRef.current;
     if (!editor) return;
 
+    const handleChange = () => {
+      handleTextChange();
+    };
+
+    editor.on('text-change', handleChange);
     const container = editor.container;
     container.addEventListener('keydown', handleKeyDown);
     container.addEventListener('click', handleTagClick);
 
     return () => {
+      editor.off('text-change', handleChange);
       container.removeEventListener('keydown', handleKeyDown);
       container.removeEventListener('click', handleTagClick);
     };
-  }, [handleKeyDown, handleTagClick]);
+  }, [handleTextChange, handleKeyDown, handleTagClick]);
 
   if (!isReady) {
     return (
@@ -171,13 +190,8 @@ export const QuillEditor = () => {
   return (
     <div className="w-full max-w-2xl mx-auto">
       <div className="border rounded-lg bg-white overflow-hidden relative">
-        <ReactQuill
-          ref={quillRef}
-          theme="snow"
-          modules={basicModules}
-          formats={basicFormats}
-          onChange={handleTextChange}
-          placeholder="テキストを入力してください。#でタグを入力できます。"
+        <div
+          ref={containerRef}
           style={{
             minHeight: '128px',
           }}
