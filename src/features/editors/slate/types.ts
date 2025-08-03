@@ -1,7 +1,12 @@
 import type { BaseEditor } from 'slate';
 import type { ReactEditor } from 'slate-react';
 import type { HistoryEditor } from 'slate-history';
-import type { Tag } from '../../common/types.js';
+
+export type TagElement = {
+  type: 'tag';
+  name: string;
+  children: [{ text: '' }];
+};
 
 export type MentionElement = {
   type: 'mention';
@@ -14,7 +19,7 @@ export type ParagraphElement = {
   children: CustomText[];
 };
 
-export type CustomElement = ParagraphElement | MentionElement;
+export type CustomElement = ParagraphElement | MentionElement | TagElement;
 
 export type CustomText = {
   text: string;
@@ -22,12 +27,6 @@ export type CustomText = {
 
 export type CustomEditor = BaseEditor & ReactEditor & HistoryEditor;
 
-export type SlateEditorState = {
-  suggestions: Tag[];
-  target: any;
-  search: string;
-  index: number;
-};
 
 declare module 'slate' {
   interface CustomTypes {

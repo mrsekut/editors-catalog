@@ -1,54 +1,49 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { createEditor, Editor, Transforms, Range } from 'slate';
+import { createEditor, Editor, Range, Transforms } from 'slate';
 import type { Descendant } from 'slate';
 import { Slate, Editable, withReact } from 'slate-react';
 import { withHistory } from 'slate-history';
-import { AVAILABLE_TAGS } from '../../common/types.js';
 import type { Tag } from '../../common/types.js';
+import {
+  withMentions,
+  insertMention,
+  getMentionRange,
+  getMentionSuggestions,
+} from './plugins.js';
+import type { CustomEditor } from './types.js';
 
 type SlateTagState = {
   suggestions: Tag[];
   selectedIndex: number;
   isOpen: boolean;
   searchTerm: string;
+  range: Range | null;
 };
 
-const withTags = (editor: any) => {
-  const { isInline, isVoid } = editor;
-
-  editor.isInline = (element: any) => {
-    return element.type === 'tag' ? true : isInline(element);
-  };
-
-  editor.isVoid = (element: any) => {
-    return element.type === 'tag' ? true : isVoid(element);
-  };
-
-  return editor;
-};
-
-const TagElement = ({ attributes, children, element }: any) => (
+const MentionElement = ({ attributes, children, element }: any) => (
   <span
     {...attributes}
     contentEditable={false}
     className="text-blue-600 underline cursor-pointer hover:text-blue-800 bg-blue-50 px-1 rounded"
-    onClick={() => console.log('Tag clicked:', element.name)}
+    onClick={() => console.log('Mention clicked:', element.character)}
   >
-    #{element.name}
+    #{element.character}
     {children}
   </span>
 );
 
 const Element = ({ attributes, children, element }: any) => {
   switch (element.type) {
-    case 'tag':
+    case 'mention':
       return (
-        <TagElement
+        <MentionElement
           attributes={attributes}
           children={children}
           element={element}
         />
       );
+    case 'paragraph':
+      return <p {...attributes}>{children}</p>;
     default:
       return <p {...attributes}>{children}</p>;
   }
@@ -59,8 +54,8 @@ const Leaf = ({ attributes, children }: any) => {
 };
 
 export const SlateEditor = () => {
-  const editor = useMemo(
-    () => withTags(withHistory(withReact(createEditor()))),
+  const editor = useMemo<CustomEditor>(
+    () => withMentions(withHistory(withReact(createEditor()))),
     [],
   );
 
@@ -76,36 +71,14 @@ export const SlateEditor = () => {
     selectedIndex: 0,
     isOpen: false,
     searchTerm: '',
+    range: null,
   });
-
-  const renderElement = useCallback((props: any) => <Element {...props} />, []);
-  const renderLeaf = useCallback((props: any) => <Leaf {...props} />, []);
 
   const insertTag = useCallback(
     (tagName: string) => {
-      const { selection } = editor;
-      if (!selection) return;
-
-      const [start] = Range.edges(selection);
-      const wordBefore = Editor.before(editor, start, { unit: 'word' });
-      const before = wordBefore && Editor.before(editor, wordBefore);
-      const beforeRange = before && Editor.range(editor, before, start);
-      const beforeText = beforeRange && Editor.string(editor, beforeRange);
-
-      if (beforeText && beforeText.includes('#')) {
-        // #を含む範囲を削除
-        const hashIndex = beforeText.lastIndexOf('#');
-        const hashPoint = Editor.point(editor, before!);
-        Transforms.delete(editor, { at: { anchor: hashPoint, focus: start } });
-
-        // タグ要素を挿入
-        const tagElement = {
-          type: 'tag',
-          name: tagName,
-          children: [{ text: '' }],
-        };
-        Transforms.insertNodes(editor, tagElement as any);
-        Transforms.move(editor);
+      if (tagState.range) {
+        Transforms.select(editor, tagState.range);
+        insertMention(editor, tagName);
       }
 
       setTagState({
@@ -113,50 +86,42 @@ export const SlateEditor = () => {
         selectedIndex: 0,
         isOpen: false,
         searchTerm: '',
+        range: null,
       });
     },
-    [editor],
+    [editor, tagState.range],
   );
 
   const onChange = useCallback(
     (value: Descendant[]) => {
       setValue(value);
 
-      const { selection } = editor;
-      if (selection && Range.isCollapsed(selection)) {
-        const [start] = Range.edges(selection);
-        const wordBefore = Editor.before(editor, start, { unit: 'word' });
-        const before = wordBefore && Editor.before(editor, wordBefore);
-        const beforeRange = before && Editor.range(editor, before, start);
-        const beforeText = beforeRange && Editor.string(editor, beforeRange);
+      const mentionRange = getMentionRange(editor);
 
-        if (beforeText) {
-          const match = beforeText.match(/#(\w*)$/);
-          if (match) {
-            const searchTerm = match[1];
-            const suggestions = AVAILABLE_TAGS.filter(tag =>
-              tag.name.toLowerCase().startsWith(searchTerm.toLowerCase()),
-            );
+      if (mentionRange) {
+        const mentionText = Editor.string(editor, mentionRange);
+        const searchTerm = mentionText.slice(1); // Remove #
+        const suggestions = getMentionSuggestions(searchTerm);
 
-            if (suggestions.length > 0) {
-              setTagState({
-                suggestions,
-                selectedIndex: 0,
-                isOpen: true,
-                searchTerm,
-              });
-              return;
-            }
-          }
+        if (suggestions.length > 0) {
+          setTagState({
+            suggestions,
+            selectedIndex: 0,
+            isOpen: true,
+            searchTerm,
+            range: mentionRange,
+          });
+          return;
         }
-
-        setTagState({
-          suggestions: [],
-          selectedIndex: 0,
-          isOpen: false,
-          searchTerm: '',
-        });
       }
+
+      setTagState({
+        suggestions: [],
+        selectedIndex: 0,
+        isOpen: false,
+        searchTerm: '',
+        range: null,
+      });
     },
     [editor],
   );
@@ -198,6 +163,7 @@ export const SlateEditor = () => {
             selectedIndex: 0,
             isOpen: false,
             searchTerm: '',
+            range: null,
           });
           break;
       }
@@ -210,8 +176,8 @@ export const SlateEditor = () => {
       <div className="border rounded-lg p-4 bg-white relative">
         <Slate editor={editor} initialValue={value} onChange={onChange}>
           <Editable
-            renderElement={renderElement}
-            renderLeaf={renderLeaf}
+            renderElement={props => <Element {...props} />}
+            renderLeaf={props => <Leaf {...props} />}
             onKeyDown={onKeyDown}
             placeholder="テキストを入力してください。#でタグを入力できます。"
             style={{
