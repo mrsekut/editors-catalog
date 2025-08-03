@@ -97,7 +97,9 @@ export const useVanillaEditor = () => {
   const selectCurrentSuggestion = useCallback(() => {
     if (state.suggestions.length > 0) {
       const selectedTag = state.suggestions[state.selectedSuggestionIndex];
-      selectTag(selectedTag.name);
+      if (selectedTag) {
+        selectTag(selectedTag.name);
+      }
     }
   }, [state.suggestions, state.selectedSuggestionIndex, selectTag]);
 

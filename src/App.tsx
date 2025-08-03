@@ -9,7 +9,6 @@ import { EditorJsEditor } from './features/editors/editorjs/EditorJsEditor.js';
 import { LexicalEditor } from './features/editors/lexical/LexicalEditor.js';
 import { PlateEditor } from './features/editors/plate/PlateEditor.js';
 import type { EditorType } from './features/common/types.js';
-import './index.css';
 
 export function App() {
   const [selectedEditor, setSelectedEditor] = useState<EditorType>('vanilla');

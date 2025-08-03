@@ -152,8 +152,9 @@ export const QuillEditor = () => {
         case 'Enter':
         case 'Tab':
           e.preventDefault();
-          if (tagState.suggestions[tagState.selectedIndex]) {
-            insertTag(tagState.suggestions[tagState.selectedIndex].name);
+          const selectedTag = tagState.suggestions[tagState.selectedIndex];
+          if (selectedTag) {
+            insertTag(selectedTag.name);
           }
           break;
         case 'Escape':

@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { createEditor, Editor, Transforms, Text, Range } from 'slate';
+import { createEditor, Editor, Transforms, Range } from 'slate';
 import type { Descendant } from 'slate';
 import { Slate, Editable, withReact } from 'slate-react';
 import { withHistory } from 'slate-history';
@@ -95,7 +95,7 @@ export const SlateEditor = () => {
       if (beforeText && beforeText.includes('#')) {
         // #を含む範囲を削除
         const hashIndex = beforeText.lastIndexOf('#');
-        const hashPoint = Editor.point(editor, before!, { offset: hashIndex });
+        const hashPoint = Editor.point(editor, before!);
         Transforms.delete(editor, { at: { anchor: hashPoint, focus: start } });
 
         // タグ要素を挿入
@@ -104,7 +104,7 @@ export const SlateEditor = () => {
           name: tagName,
           children: [{ text: '' }],
         };
-        Transforms.insertNodes(editor, tagElement);
+        Transforms.insertNodes(editor, tagElement as any);
         Transforms.move(editor);
       }
 
@@ -186,8 +186,9 @@ export const SlateEditor = () => {
         case 'Enter':
         case 'Tab':
           event.preventDefault();
-          if (tagState.suggestions[tagState.selectedIndex]) {
-            insertTag(tagState.suggestions[tagState.selectedIndex].name);
+          const selectedTag = tagState.suggestions[tagState.selectedIndex];
+          if (selectedTag) {
+            insertTag(selectedTag.name);
           }
           break;
         case 'Escape':

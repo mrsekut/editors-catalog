@@ -1,4 +1,4 @@
-import { Editor, Transforms, Range, Point } from 'slate';
+import { Editor, Transforms, Range } from 'slate';
 import { AVAILABLE_TAGS } from '../../common/types.js';
 import type { CustomEditor, MentionElement } from './types.js';
 
