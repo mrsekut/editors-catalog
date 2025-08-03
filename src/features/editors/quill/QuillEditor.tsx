@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Quill from 'quill';
+// @ts-ignore
+import 'quill/dist/quill.snow.css';
 import { AVAILABLE_TAGS } from '../../common/types.js';
 import type { Tag } from '../../common/types.js';
 
@@ -14,7 +16,6 @@ type QuillTagState = {
 export const QuillEditor = () => {
   const quillRef = useRef<Quill | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [isReady, setIsReady] = useState(false);
   const [tagState, setTagState] = useState<QuillTagState>({
     suggestions: [],
     selectedIndex: 0,
@@ -24,7 +25,7 @@ export const QuillEditor = () => {
   });
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    if (!containerRef.current || quillRef.current) return;
 
     const quill = new Quill(containerRef.current, {
       theme: 'snow',
@@ -35,7 +36,6 @@ export const QuillEditor = () => {
     });
 
     quillRef.current = quill;
-    setIsReady(true);
 
     return () => {
       if (quillRef.current) {
@@ -43,8 +43,6 @@ export const QuillEditor = () => {
       }
     };
   }, []);
-
-  // Quill configuration is now handled in useEffect
 
   const handleTextChange = useCallback(() => {
     if (!quillRef.current) return;
@@ -198,18 +196,6 @@ export const QuillEditor = () => {
       container.removeEventListener('click', handleTagClick);
     };
   }, [handleTextChange, handleKeyDown, handleTagClick]);
-
-  if (!isReady) {
-    return (
-      <div className="w-full max-w-2xl mx-auto">
-        <div className="border rounded-lg bg-white">
-          <div className="p-4 text-center text-gray-500">
-            Loading Quill editor...
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="w-full max-w-2xl mx-auto">
