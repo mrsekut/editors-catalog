@@ -1,5 +1,7 @@
 import { useEditor, EditorContent } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
+import Document from '@tiptap/extension-document';
+import Paragraph from '@tiptap/extension-paragraph';
+import Text from '@tiptap/extension-text';
 import { useCallback, useState, useEffect } from 'react';
 import { Node } from '@tiptap/core';
 import { Plugin, PluginKey } from 'prosemirror-state';
@@ -194,15 +196,9 @@ export const TiptapEditor = () => {
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({
-        heading: false,
-        codeBlock: false,
-        blockquote: false,
-        horizontalRule: false,
-        listItem: false,
-        orderedList: false,
-        bulletList: false,
-      }),
+      Document,
+      Paragraph,
+      Text,
       TagMention,
     ],
     content: '',
