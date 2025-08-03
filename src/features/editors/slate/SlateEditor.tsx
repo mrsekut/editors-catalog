@@ -42,7 +42,13 @@ const TagElement = ({ attributes, children, element }: any) => (
 const Element = ({ attributes, children, element }: any) => {
   switch (element.type) {
     case 'tag':
-      return <TagElement attributes={attributes} children={children} element={element} />;
+      return (
+        <TagElement
+          attributes={attributes}
+          children={children}
+          element={element}
+        />
+      );
     default:
       return <p {...attributes}>{children}</p>;
   }
@@ -53,7 +59,10 @@ const Leaf = ({ attributes, children }: any) => {
 };
 
 export const SlateEditor = () => {
-  const editor = useMemo(() => withTags(withHistory(withReact(createEditor()))), []);
+  const editor = useMemo(
+    () => withTags(withHistory(withReact(createEditor()))),
+    [],
+  );
 
   const [value, setValue] = useState<Descendant[]>([
     {
@@ -99,9 +108,14 @@ export const SlateEditor = () => {
         Transforms.move(editor);
       }
 
-      setTagState({ suggestions: [], selectedIndex: 0, isOpen: false, searchTerm: '' });
+      setTagState({
+        suggestions: [],
+        selectedIndex: 0,
+        isOpen: false,
+        searchTerm: '',
+      });
     },
-    [editor]
+    [editor],
   );
 
   const onChange = useCallback(
@@ -121,7 +135,7 @@ export const SlateEditor = () => {
           if (match) {
             const searchTerm = match[1];
             const suggestions = AVAILABLE_TAGS.filter(tag =>
-              tag.name.toLowerCase().startsWith(searchTerm.toLowerCase())
+              tag.name.toLowerCase().startsWith(searchTerm.toLowerCase()),
             );
 
             if (suggestions.length > 0) {
@@ -136,10 +150,15 @@ export const SlateEditor = () => {
           }
         }
 
-        setTagState({ suggestions: [], selectedIndex: 0, isOpen: false, searchTerm: '' });
+        setTagState({
+          suggestions: [],
+          selectedIndex: 0,
+          isOpen: false,
+          searchTerm: '',
+        });
       }
     },
-    [editor]
+    [editor],
   );
 
   const onKeyDown = useCallback(
@@ -158,7 +177,10 @@ export const SlateEditor = () => {
           event.preventDefault();
           setTagState(prev => ({
             ...prev,
-            selectedIndex: prev.selectedIndex === 0 ? prev.suggestions.length - 1 : prev.selectedIndex - 1,
+            selectedIndex:
+              prev.selectedIndex === 0
+                ? prev.suggestions.length - 1
+                : prev.selectedIndex - 1,
           }));
           break;
         case 'Enter':
@@ -170,11 +192,16 @@ export const SlateEditor = () => {
           break;
         case 'Escape':
           event.preventDefault();
-          setTagState({ suggestions: [], selectedIndex: 0, isOpen: false, searchTerm: '' });
+          setTagState({
+            suggestions: [],
+            selectedIndex: 0,
+            isOpen: false,
+            searchTerm: '',
+          });
           break;
       }
     },
-    [tagState, insertTag]
+    [tagState, insertTag],
   );
 
   return (
@@ -193,7 +220,7 @@ export const SlateEditor = () => {
               outline: 'none',
             }}
           />
-          
+
           {/* タグ候補ポップアップ */}
           {tagState.isOpen && tagState.suggestions.length > 0 && (
             <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-40 overflow-y-auto z-10 w-full">

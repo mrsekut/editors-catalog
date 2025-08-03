@@ -48,27 +48,27 @@ const TagPlugin = () => {
         if ($isRangeSelection(selection)) {
           const anchor = selection.anchor;
           const anchorNode = anchor.getNode();
-          
+
           if (anchorNode instanceof TextNode) {
             const text = anchorNode.getTextContent();
             const anchorOffset = anchor.offset;
-            
+
             // Find the # character before cursor
             const textBeforeCursor = text.slice(0, anchorOffset);
             const hashIndex = textBeforeCursor.lastIndexOf('#');
-            
+
             if (hashIndex !== -1) {
               // Split the text node
               const beforeHash = text.slice(0, hashIndex);
               const afterCursor = text.slice(anchorOffset);
-              
+
               // Update the text node to only contain text before #
               anchorNode.setTextContent(beforeHash);
-              
+
               // Create and insert tag node
               const tagNode = $createTagNode(tagName);
               $insertNodes([tagNode]);
-              
+
               // Add remaining text if any
               if (afterCursor) {
                 const remainingTextNode = $createTextNode(afterCursor);
@@ -93,19 +93,19 @@ const TagPlugin = () => {
       if ($isRangeSelection(selection) && selection.isCollapsed()) {
         const anchor = selection.anchor;
         const anchorNode = anchor.getNode();
-        
+
         if (anchorNode instanceof TextNode) {
           const text = anchorNode.getTextContent();
           const anchorOffset = anchor.offset;
           const textBeforeCursor = text.slice(0, anchorOffset);
-          
+
           const match = textBeforeCursor.match(/#(\w*)$/);
           if (match) {
             const searchTerm = match[1] || '';
             const suggestions = AVAILABLE_TAGS.filter(tag =>
-              tag.name.toLowerCase().startsWith(searchTerm.toLowerCase())
+              tag.name.toLowerCase().startsWith(searchTerm.toLowerCase()),
             );
-            
+
             if (suggestions.length > 0) {
               setTagState({
                 suggestions,
@@ -116,7 +116,7 @@ const TagPlugin = () => {
               return;
             }
           }
-          
+
           if (tagState.isOpen) {
             hideSuggestions();
           }
@@ -149,7 +149,10 @@ const TagPlugin = () => {
           event.preventDefault();
           setTagState(prev => ({
             ...prev,
-            selectedIndex: prev.selectedIndex === 0 ? prev.suggestions.length - 1 : prev.selectedIndex - 1,
+            selectedIndex:
+              prev.selectedIndex === 0
+                ? prev.suggestions.length - 1
+                : prev.selectedIndex - 1,
           }));
           break;
         case 'Enter':

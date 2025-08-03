@@ -43,7 +43,8 @@ const TagMention = Node.create({
       {
         ...HTMLAttributes,
         'data-type': 'tag-mention',
-        class: 'text-blue-600 underline cursor-pointer hover:text-blue-800 bg-blue-50 px-1 rounded',
+        class:
+          'text-blue-600 underline cursor-pointer hover:text-blue-800 bg-blue-50 px-1 rounded',
       },
       `#${HTMLAttributes.label}`,
     ];
@@ -108,7 +109,10 @@ export const TiptapEditor = () => {
           event.preventDefault();
           setTagState(prev => ({
             ...prev,
-            selectedIndex: prev.selectedIndex === 0 ? prev.suggestions.length - 1 : prev.selectedIndex - 1,
+            selectedIndex:
+              prev.selectedIndex === 0
+                ? prev.suggestions.length - 1
+                : prev.selectedIndex - 1,
           }));
           return true;
         case 'Enter':
@@ -140,25 +144,25 @@ export const TiptapEditor = () => {
     key: new PluginKey('tagSuggestion'),
     view() {
       return {
-        update: (view) => {
+        update: view => {
           const { state } = view;
           const { selection } = state;
           const { $from } = selection;
-          
+
           if (selection.empty && $from.parent.type.name === 'paragraph') {
             const textBefore = $from.parent.textBetween(0, $from.parentOffset);
             const match = textBefore.match(/#(\w*)$/);
-            
+
             if (match) {
               const searchTerm = match[1] || '';
               const suggestions = AVAILABLE_TAGS.filter(tag =>
-                tag.name.toLowerCase().startsWith(searchTerm.toLowerCase())
+                tag.name.toLowerCase().startsWith(searchTerm.toLowerCase()),
               );
-              
+
               if (suggestions.length > 0) {
                 const from = $from.pos - match[0].length;
                 const to = $from.pos;
-                
+
                 setTagState({
                   suggestions,
                   selectedIndex: 0,
@@ -170,7 +174,7 @@ export const TiptapEditor = () => {
               }
             }
           }
-          
+
           setTagState(prev => {
             if (prev.isOpen) {
               return {

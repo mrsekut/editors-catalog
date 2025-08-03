@@ -55,24 +55,24 @@ export const QuillEditor = () => {
     const text = quillRef.current.getText();
     const cursorPos = selection.index;
     const textBeforeCursor = text.slice(0, cursorPos);
-    
+
     // #の位置を探す
     const lastHashIndex = textBeforeCursor.lastIndexOf('#');
-    
+
     if (lastHashIndex !== -1) {
       const textAfterHash = textBeforeCursor.slice(lastHashIndex + 1);
-      
+
       // #の後にスペースがなく、カーソルが#の直後にある場合
       if (!textAfterHash.includes(' ') && !textAfterHash.includes('\n')) {
         const searchTerm = textAfterHash;
         const filteredTags = AVAILABLE_TAGS.filter(tag =>
-          tag.name.toLowerCase().startsWith(searchTerm.toLowerCase())
+          tag.name.toLowerCase().startsWith(searchTerm.toLowerCase()),
         );
 
         if (filteredTags.length > 0) {
           // カーソル位置を取得してポップアップの位置を計算
           const bounds = quillRef.current?.getBounds(selection.index);
-          
+
           setTagState({
             suggestions: filteredTags,
             selectedIndex: 0,
@@ -89,7 +89,12 @@ export const QuillEditor = () => {
     }
 
     // タグモードを終了
-    setTagState(prev => ({ ...prev, isOpen: false, suggestions: [], searchTerm: '' }));
+    setTagState(prev => ({
+      ...prev,
+      isOpen: false,
+      suggestions: [],
+      searchTerm: '',
+    }));
   }, []);
 
   const insertTag = useCallback((tagName: string) => {
@@ -114,40 +119,56 @@ export const QuillEditor = () => {
       quillRef.current.setSelection(lastHashIndex + tagName.length + 1);
     }
 
-    setTagState(prev => ({ ...prev, isOpen: false, suggestions: [], searchTerm: '' }));
+    setTagState(prev => ({
+      ...prev,
+      isOpen: false,
+      suggestions: [],
+      searchTerm: '',
+    }));
   }, []);
 
-  const handleKeyDown = useCallback((e: KeyboardEvent) => {
-    if (!tagState.isOpen) return;
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (!tagState.isOpen) return;
 
-    switch (e.key) {
-      case 'ArrowDown':
-        e.preventDefault();
-        setTagState(prev => ({
-          ...prev,
-          selectedIndex: (prev.selectedIndex + 1) % prev.suggestions.length,
-        }));
-        break;
-      case 'ArrowUp':
-        e.preventDefault();
-        setTagState(prev => ({
-          ...prev,
-          selectedIndex: prev.selectedIndex === 0 ? prev.suggestions.length - 1 : prev.selectedIndex - 1,
-        }));
-        break;
-      case 'Enter':
-      case 'Tab':
-        e.preventDefault();
-        if (tagState.suggestions[tagState.selectedIndex]) {
-          insertTag(tagState.suggestions[tagState.selectedIndex].name);
-        }
-        break;
-      case 'Escape':
-        e.preventDefault();
-        setTagState(prev => ({ ...prev, isOpen: false, suggestions: [], searchTerm: '' }));
-        break;
-    }
-  }, [tagState, insertTag]);
+      switch (e.key) {
+        case 'ArrowDown':
+          e.preventDefault();
+          setTagState(prev => ({
+            ...prev,
+            selectedIndex: (prev.selectedIndex + 1) % prev.suggestions.length,
+          }));
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          setTagState(prev => ({
+            ...prev,
+            selectedIndex:
+              prev.selectedIndex === 0
+                ? prev.suggestions.length - 1
+                : prev.selectedIndex - 1,
+          }));
+          break;
+        case 'Enter':
+        case 'Tab':
+          e.preventDefault();
+          if (tagState.suggestions[tagState.selectedIndex]) {
+            insertTag(tagState.suggestions[tagState.selectedIndex].name);
+          }
+          break;
+        case 'Escape':
+          e.preventDefault();
+          setTagState(prev => ({
+            ...prev,
+            isOpen: false,
+            suggestions: [],
+            searchTerm: '',
+          }));
+          break;
+      }
+    },
+    [tagState, insertTag],
+  );
 
   const handleTagClick = useCallback((e: MouseEvent) => {
     const target = e.target as HTMLElement;
@@ -181,7 +202,9 @@ export const QuillEditor = () => {
     return (
       <div className="w-full max-w-2xl mx-auto">
         <div className="border rounded-lg bg-white">
-          <div className="p-4 text-center text-gray-500">Loading Quill editor...</div>
+          <div className="p-4 text-center text-gray-500">
+            Loading Quill editor...
+          </div>
         </div>
       </div>
     );
@@ -196,7 +219,7 @@ export const QuillEditor = () => {
             minHeight: '128px',
           }}
         />
-        
+
         {/* タグ候補ポップアップ */}
         {tagState.isOpen && tagState.suggestions.length > 0 && (
           <div

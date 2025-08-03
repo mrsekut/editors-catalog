@@ -1,7 +1,6 @@
 import { Plate, PlateContent, usePlateEditor } from '@udecode/plate/react';
 import { BasicElementsPlugin } from '@udecode/plate-basic-elements/react';
-import { useCallback, useState, useEffect } from 'react';
-import { AVAILABLE_TAGS } from '../../common/types.js';
+import { useCallback, useState } from 'react';
 import type { Tag } from '../../common/types.js';
 
 type PlateTagState = {
@@ -19,19 +18,16 @@ export const PlateEditor = () => {
     searchTerm: '',
   });
 
-  const insertTag = useCallback(
-    (tag: Tag) => {
-      console.log('Tag selected:', tag.name);
-      
-      setTagState({
-        suggestions: [],
-        selectedIndex: 0,
-        isOpen: false,
-        searchTerm: '',
-      });
-    },
-    []
-  );
+  const insertTag = useCallback((tag: Tag) => {
+    console.log('Tag selected:', tag.name);
+
+    setTagState({
+      suggestions: [],
+      selectedIndex: 0,
+      isOpen: false,
+      searchTerm: '',
+    });
+  }, []);
 
   const checkForTags = useCallback(() => {
     // Simple simulation for demonstration
@@ -54,7 +50,10 @@ export const PlateEditor = () => {
           event.preventDefault();
           setTagState(prev => ({
             ...prev,
-            selectedIndex: prev.selectedIndex === 0 ? prev.suggestions.length - 1 : prev.selectedIndex - 1,
+            selectedIndex:
+              prev.selectedIndex === 0
+                ? prev.suggestions.length - 1
+                : prev.selectedIndex - 1,
           }));
           break;
         case 'Enter':
